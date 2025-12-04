@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NTC Student Food Ordering</title>
+<style>
+  /* CSS RESET */
+  *, *::before, *::after {
+    margin: 10; padding: 10; box-sizing: border-box;
+  }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #003366;
+    color: #7b6767;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+  img {
+    max-width: 100%;
+    display: block;
+  }
+
+  /* VARIABLES */
+  :root {
+    --primary: #0576e6;
+    --primary-light: #0074d9;
+    --primary-dark: #003974;
+    --accent: #ff6f61;
+    --gray-light: #e9eff5;
+    --gray-medium: #aab5c7;
+    --gray-dark: #5c677d;
+    --shadow: rgba(0,0,0,0.12);
+    --border-radius: 12px;
+    --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+    --ease: cubic-bezier(0.4,0,0.2,1);
+    --ripple-duration: 0.6s;
+  }
+
+  /* STICKY HEADER */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    background: rgb(205, 203, 203);
+    box-shadow: 0 2px 8px var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 1rem;
+  }
+
+  /* LOGO */
+  .logo {
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--primary);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* NAVIGATION */
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  nav a {
+    position: relative;
+    font-weight: 600;
+    color: var(--primary-dark);
+    padding: 0.4rem 0;
+    cursor: pointer;
+    transition: color 0.3s var(--ease);
+  }
+  nav a::after {
+    content: '';
+    position: absolute;
+    left: 0; bottom: 0;
+    width: 0;
+    height: 2px;
+    background: var(--accent);
+    transition: width 0.3s var(--ease);
+    border-radius: 1px;
+  }
+  nav a:hover {
+    color: var(--accent);
+  }
+  nav a:hover::after {
+    width: 100%;
+  }
+
+  /* WALLET & CART ICON */
+  .wallet-cart {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .wallet {
+    font-weight: 600;
+    color: var(--primary-dark);
+    user-select: none;
+  }
+
+  /* CART ICON */
+  .cart-icon {
+    position: relative;
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    fill: var(--primary-dark);
+    transition: fill 0.3s var(--ease);
+  }
+  .cart-icon:hover {
+    fill: var(--accent);
+  }
+  .cart-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: var(--accent);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 50%;
+    user-select: none;
+  }
+
+  /* HAMBURGER MENU - MOBILE */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    cursor: pointer;
+    width: 26px;
+    height: 22px;
+    justify-content: space-between;
+  }
+  .hamburger span {
+    display: block;
+    height: 3px;
+    background: var(--primary-dark);
+    border-radius: 2px;
+    transition: all 0.3s var(--ease);
+  }
+  .hamburger.active span:nth-child(1) {
+    transform: rotate(45deg) translate(5px, 5px);
+  }
+  .hamburger.active span:nth-child(2) {
+    opacity: 0;
+  }
+  .hamburger.active span:nth-child(3) {
+    transform: rotate(-45deg) translate(5px, -5px);
+  }
+
+  /* MOBILE NAVIGATION DROPDOWN */
+  nav.mobile-nav {
+    position: fixed;
+    top: 56px;
+    left: 0; right: 0;
+    background: rgb(117, 116, 116);
+    box-shadow: 0 3px 10px var(--shadow);
+    display: none;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    transition: max-height 0.4s ease-in-out;
+    overflow: hidden;
+    max-height: 0;
+    z-index: 999;
+  }
+  nav.mobile-nav.active {
+    display: flex;
+    max-height: 300px;
+  }
+  nav.mobile-nav a {
+    font-size: 1.2rem;
+  }
+
+  /* HERO SECTION */
+  .hero {
+    position: relative;
+    height: 420px;
+    max-width: 1200px;
+    margin: 1.5rem auto;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: 0 6px 15px var(--shadow);
+    background: #000000;
+    color:  #5997f4;
+;
+  }
+  .carousel {
+    height: 100%;
+    width: 100%;
+    position: relative;
+  }
+  .carousel img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.76;
+    transition: opacity 1s ease-in-out;
+  }
+  .carousel img.active {
+    opacity: 0.20;
+    z-index: 2;
+  }
+  .hero-text {
+    position: absolute;
+    bottom: 40px;
+    left: 40px;
+    z-index: 5;
+    max-width: 50%;
+    animation: slideFadeUp 1s ease forwards;
+    opacity: 0;
+  }
+  .hero-text h1 {
+    font-size: 2.8rem;
+    margin-bottom: 0.5rem;
+    letter-spacing: 1.5px;
+    line-height: 1.1;
+  }
+  .hero-text p {
+    font-size: 1.3rem;
+    margin-bottom: 1.3rem;
+    color: rgb(88, 137, 245)
+  }
+  .hero-text button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 0.7rem 1.8rem;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: transform 0.3s var(--ease), background-color 0.3s var(--ease);
+  }
+  .hero-text button:hover {
+    background-color: #ff5549;
+    transform: scale(1.1);
+  }
+
+  @keyframes slideFadeUp {
+    from {
+      transform: translateY(20px);
+      opacity: 0;
+    } to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  /* STUDENT ORDERING GUIDE */
+  .ordering-guide {
+    max-width: 1200px;
+    margin: 3rem auto;
+    display: flex;
+    justify-content: space-around;
+    gap: 1.5rem;
+    padding: 0 1rem;
+    flex-wrap: wrap;
+  }
+  .guide-card {
+    background: rgb(219, 216, 216);
+    border-radius: var(--border-radius);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    width: 300px;
+    text-align: center;
+    padding: 2rem 1.5rem;
+    cursor: default;
+    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+    user-select: none;
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  .guide-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.3s;
+  }
+  .guide-card:hover {
+    box-shadow: 0 10px 30px var(--shadow);
+    transform: translateY(-10px);
+  }
+  .guide-card svg {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 1rem;
+    fill: var(--primary);
+  }
+  .guide-card h3 {
+    font-weight: 700;
+    font-size: 1.3rem;
+    margin-bottom: 0.3rem;
+    color: var(--primary-dark);
+  }
+  .guide-card p {
+    color: var(black);
+    font-size: 1rem;
+  }
+
+  /* MENU SECTION */
+  .menu-section {
+    max-width: 1200px;
+    margin: 3rem auto;
+    padding: 0 1rem;
+  }
+
+  /* CATEGORY TABS */
+  .category-tabs {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+  .category-tabs button {
+    background: var(--gray-light);
+    border: none;
+    padding: 0.6rem 1.3rem;
+    font-weight: 600;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+    user-select: none;
+  }
+  .category-tabs button.active,
+  .category-tabs button:hover {
+    background: var(--primary);
+    color: white;
+  }
+
+  /* MOBILE SLIDER BUTTONS */
+  .mobile-category-slider {
+    display: none;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 1rem;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .mobile-category-slider button {
+    flex: 0 0 auto;
+    background: var(--gray-light);
+    border: none;
+    padding: 0.6rem 1.3rem;
+    font-weight: 600;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+    user-select: none;
+  }
+  .mobile-category-slider button.active,
+  .mobile-category-slider button:hover {
+    background: var(--primary);
+    color: white;
+  }
+
+  /* MENU ITEMS SLIDER */
+  .items-slider {
+    display: flex;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    gap: 1rem;
+    padding-bottom: 2rem;
+  }
+  .items-slider::-webkit-scrollbar {
+    height: 10px;
+  }
+  .items-slider::-webkit-scrollbar-thumb {
+    background: var(--primary-light);
+    border-radius: 20px;
+  }
+
+.items-slider.active {
+  display: flex;        /* Show only selected slider */
+  opacity: 1;
+}
+
+.items-slider {
+  display: flex;         /* keep horizontal layout! */
+  overflow-x: auto;
+  gap: 16px; /* space between cards */
+  opacity: 0;
+  visibility: hidden;
+  position: absolute;         /* prevent stacking */
+  width: 100%;
+  transition: opacity .3s ease, visibility .3s ease;
+  scroll-behavior: smooth;
+
+}
+.items-slider.active {
+  opacity: 1;
+  visibility: visible;
+  position: relative;         /* now it appears normally */
+}
+
+  /* MENU CARD */
+  .menu-card {
+    background: rgb(213, 213, 213);
+    width: 400px;
+    border-radius: var(--border-radius);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+    user-select: none;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 200px; /* fixed width for each card */
+  }
+  .menu-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 30px var(--shadow);
+  }
+  .menu-card img {
+    border-top-left-radius: var(--border-radius);
+    border-top-right-radius: var(--border-radius);
+    transition: transform 0.4s var(--ease);
+    flex-shrink: 0;
+  }
+  .menu-card:hover img {
+    transform: scale(1.1);
+  }
+  .menu-content {
+    padding: 1rem 1rem 1.4rem;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .menu-name {
+    font-weight: 1000;
+    font-size: 1.4rem;
+    color: var(--primary-dark);
+    margin-bottom: 0.1rem;
+    margin-right: 10px;
+  }
+  .menu-desc {
+    font-size: 1.2rem;
+    color: var(--gray-dark);
+    flex-grow: 1;
+    opacity: 0;
+    transition: opacity 0.3s var(--ease);
+  }
+  .menu-card:hover .menu-desc {
+    opacity: 1;
+  }
+  .menu-price {
+    font-weight: 1000;
+    font-size: 1.7rem;
+    color: var(--accent);
+    margin-top: 0.2rem;
+  }
+  .add-btn {
+    font-size: 12px;
+    text-align: center;
+    background: var(--primary);
+    border: none;
+    color: white;
+    font-weight: 700;
+    padding:0.3rem;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+   
+  }
+  .add-btn:hover {
+    box-shadow: 0 0 12px var(--accent);
+    transform: scale(1.1);
+  }
+  .add-btn:focus {
+    outline: none;
+  }
+  .items-slider {
+  cursor: grab;
+  user-select: none;
+  scroll-behavior: smooth;
+}
+
+.items-slider:active {
+  cursor: grabbing;
+}
+
+
+  /* FLY TO CART ANIMATION */
+  .fly-img {
+    position: fixed;
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: var(--border-radius);
+    pointer-events: none;
+    z-index: 1500;
+    transition: transform 0.8s ease-in-out, opacity 0.8s ease;
+    will-change: transform, opacity;
+  }
+
+  /* CART PANEL */
+  .cart-panel {
+    position: fixed;
+    top: 0;
+    right: -420px;
+    width: 400px;
+    height: 100vh;
+    background: rgb(195, 194, 194);
+    box-shadow: -4px 0 15px var(--shadow);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    transition: right 0.4s ease;
+    z-index: 1000;
+    overflow-y: auto;
+  }
+  .cart-panel.open {
+    right: 0;
+  }
+  .cart-header {
+    font-weight: 700;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    color: var(--primary-dark);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cart-close-btn {
+    background: none;
+    border: none;
+    font-size: 1.4rem;
+    cursor: pointer;
+    color: var(--accent);
+    user-select: none;
+  }
+
+  /* CART ITEMS */
+  .cart-items {
+    flex-grow: 1;
+    overflow-y: auto;
+    margin-bottom: 1rem;
+  }
+  .cart-item {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    align-items: center;
+  }
+  .cart-item img {
+    width: 60px;
+    height: 60px;
+    border-radius: var(--border-radius);
+    object-fit: cover;
+  }
+  .cart-item-info {
+    flex-grow: 1;
+  }
+  .cart-item-name {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--primary-dark);
+  }
+  .cart-item-price {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .cart-qty-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .cart-qty-controls button {
+    background: var(--primary);
+    border: none;
+    color: white;
+    font-weight: 700;
+    border-radius: 4px;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.3s var(--ease);
+  }
+  .cart-qty-controls button:hover {
+    background: var(--accent);
+  }
+  .cart-remove-btn {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    color: var(--accent);
+    cursor: pointer;
+    user-select: none;
+    padding: 0 0.3rem;
+    transition: color 0.3s var(--ease);
+  }
+  .cart-remove-btn:hover {
+    color: #d43c3c;
+  }
+
+  /* CART FOOTER */
+  .cart-footer {
+    border-top: 1px solid var(--gray-light);
+    padding-top: 1rem;
+  }
+  .cart-total {
+    font-weight: 700;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+  }
+  .checkout-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .checkout-form label {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--primary-dark);
+  }
+  .checkout-form input {
+    padding: 0.6rem;
+    margin-right: 50px;
+    border-radius: 6px;
+    border: 1px solid var(--gray-medium);
+    font-size: 1rem;
+  }
+  .checkout-form input:focus {
+        margin-right: 50px;
+
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 6px var(--primary-light);
+  }
+  .checkout-btn {
+    margin-top: 0.8rem;
+    padding: 0.7rem;
+    background: var(--primary);
+    color: white;
+    font-weight: 700;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: background-color 0.3s var(--ease), transform 0.3s var(--ease);
+    user-select: none;
+  }
+  .checkout-btn:hover {
+    background-color: var(--accent);
+    transform: scale(1.05);
+  }
+  .checkout-btn:disabled {
+    background-color: red;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* GCash Disabled Info */
+  .gcash-info {
+    font-size: 1.5rem;
+    color: var rgb(0, 0, 0);
+    font-style: italic;
+    margin-top: 0.4rem;
+    font-size: larger;
+  }
+
+  /* CART BUTTON FIXED ON MOBILE */
+  .cart-fixed-btn {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--primary);
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    cursor: pointer;
+    box-shadow: 0 6px 15px var(--shadow);
+    z-index: 1100;
+    transition: background-color 0.3s var(--ease);
+  }
+  .cart-fixed-btn:hover {
+    background-color: var(--accent);
+  }
+  .cart-fixed-btn svg {
+    fill: white;
+    width: 28px;
+    height: 28px;
+    position: relative;
+    top: 16px;
+  }
+  .cart-fixed-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: var(--accent);
+    color: rgb(243, 210, 210);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 50%;
+  }
+
+  /* CONTACT SECTION */
+  .contact-section {
+    max-width: 900px;
+    margin: 5rem auto 3rem;
+    padding: 2rem;
+    background: rgb(211, 211, 211);
+    border-radius: var(--border-radius);
+    box-shadow: 0 10px 25px var(--shadow);
+    transition: box-shadow 0.4s var(--ease), transform 0.4s var(--ease), opacity 0.8s ease;
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  .contact-section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .contact-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.3rem;
+  }
+  .contact-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--primary-dark);
+  }
+  .contact-header svg {
+    width: 36px;
+    height: 36px;
+    fill: var(--primary);
+  }
+  .contact-email, .contact-fb {
+    color: var(--primary);
+    font-weight: 600;
+    transition: color 0.3s var(--ease);
+  }
+  .contact-email:hover, .contact-fb:hover {
+    color: var(--accent);
+  }
+  .contact-desc {
+    font-size: 1rem;
+    color: var(black);
+  }
+  .contact-section:hover {
+    box-shadow: 0 15px 40px var(--accent);
+    transform: translateY(-10px);
+  }
+
+  /* GLOBAL RESPONSIVE */
+  @media (max-width: 1024px) {
+    .hero-text {
+      max-width: 70%;
+      left: 20px;
+      bottom: 30px;
+    }
+    .menu-card {
+      width: 280px;
+    }
+    .ordering-guide {
+      justify-content: center;
+    }
+  }
+  @media (max-width: 768px) {
+    nav {
+      display: none;
+    }
+    .hamburger {
+      display: flex;
+    }
+    nav.mobile-nav {
+      display: flex;
+      flex-direction: column;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease-in-out;
+    }
+    nav.mobile-nav.active {
+      max-height: 200px;
+    }
+    .category-tabs {
+      display: none;
+    }
+    .mobile-category-slider {
+      display: flex;
+    }
+    .cart-panel {
+      width: 100vw;
+      right: -100vw;
+      max-width: 100vw;
+    }
+    .cart-panel.open {
+      right: 0;
+    }
+    .cart-fixed-btn {
+      display: block;
+    }
+    .hero {
+      height: 320px;
+    }
+    .hero-text {
+      max-width: 90%;
+      left: 15px;
+      bottom: 20px;
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 400px) {
+    .menu-card {
+      width: 100px;
+    }
+    .hero-text h1 {
+      font-size: 1.8rem;
+    }
+    .hero-text p {
+      font-size: 1rem;
+    }
+  }
+
+  /* SCROLLBAR FOR CART & ITEMS SLIDER */
+  .cart-items::-webkit-scrollbar, .items-slider::-webkit-scrollbar {
+    width: 6px;
+  }
+  .cart-items::-webkit-scrollbar-thumb, .items-slider::-webkit-scrollbar-thumb {
+    background: var(gold);
+    border-radius: 20px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" tabindex="0" aria-label="NTC Canteen Logo" role="img">NTC</div>
+  
+  <nav class="desktop-nav">
+    <a href="#home" tabindex="0">Home</a>
+    <a href="#menu" tabindex="0">Menu</a>
+    <a href="#contact" tabindex="0">Contact</a>
+  </nav>
+  
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="#home" tabindex="0">Home</a>
+    <a href="#menu" tabindex="0">Menu</a>
+    <a href="#contact" tabindex="0">Contact</a>
+  </nav>
+
+  <div class="wallet-cart">
+    <div class="wallet" aria-live="polite" aria-atomic="true">Wallet: ₱<span id="wallet-balance">500</span></div>
+    <svg class="cart-icon" role="button" tabindex="0" aria-label="Open cart" viewBox="0 0 24 24">
+      <path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2
+               2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-2 .9-2 2s.9 2 2 2
+               2-.9 2-2-.9-2-2-2zm-12-2v-2h16v2H5zm14-7H7v4h12v-4zm-4-5H5v2h10V4z"/>
+    </svg>
+    <div class="cart-badge" aria-live="polite" aria-atomic="true" id="cart-count" style="display:none;">0</div>
+  </div>
+
+  <div class="hamburger" role="button" aria-label="Toggle navigation menu" tabindex="0">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="home" aria-label="Hero banner">
+    <div class="carousel" aria-live="polite" aria-atomic="true" aria-relevant="additions removals">
+      <img src="ntc 1.jpg" alt="fast" class="active" />
+    <div class="hero-text">
+      <h1>Welcome to NTC Canteen</h1>
+      <h3><p>Order your favorite meals, snacks, and easily!<h3></p>
+      <button id="shop-now-btn" aria-label="Go to Menu section">Order Now</button>
+    </div>
+  </section>
+
+  <!-- STUDENT ORDERING GUIDE -->
+  <section class="ordering-guide" aria-label="How to order guide">
+    <article class="guide-card" tabindex="0" aria-describedby="guide1-desc">
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="30" stroke="var(--primary)" stroke-width="4" fill="none"/><path d="M20 32h24M32 20v24" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"/></svg>
+      <h3>Choose Items</h3>
+      <p id="guide1-desc">Browse our menu and add your favorites to the cart.</p>
+    </article>
+    <article class="guide-card" tabindex="0" aria-describedby="guide2-desc">
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="14" y="28" width="36" height="12" rx="3" ry="3" stroke="var(--primary)" stroke-width="4" fill="none"/><circle cx="32" cy="34" r="4" fill="var(--primary)"/></svg>
+      <h3>Pay Using Wallet</h3>
+      <p id="guide2-desc">Use your wallet balance to pay instantly and safely.</p>
+    </article>
+    <article class="guide-card" tabindex="0" aria-describedby="guide3-desc">
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M16 48l16-16 16 16" stroke="var(--primary)" stroke-width="4" stroke-linejoin="round" fill="none"/></svg>
+      <h3>Pickup Order</h3>
+      <p id="guide3-desc">Collect your order conveniently at the canteen.</p>
+    </article>
+  </section>
+
+  <!-- MENU SECTION -->
+  <section class="menu-section" id="menu" aria-label="Menu section">
+    <!-- Desktop Category Tabs -->
+    <div class="category-tabs" role="tablist" aria-label="Menu categories">
+      <button class="active" role="tab" aria-selected="true" aria-controls="meals-tab" id="meals-tab-btn">Meals</button>
+      <button role="tab" aria-selected="false" aria-controls="snacks-tab" id="snacks-tab-btn">Snacks</button>
+      <button role="tab" aria-selected="false" aria-controls="desserts-tab" id="desserts-tab-btn">Desserts</button>
+    </div>
+
+    <!-- Mobile Category Slider -->
+    <div class="mobile-category-slider" role="tablist" aria-label="Menu categories">
+      <button class="active" role="tab" aria-selected="true" aria-controls="meals-tab" id="meals-tab-btn-mob">Meals</button>
+      <button role="tab" aria-selected="false" aria-controls="snacks-tab" id="snacks-tab-btn-mob">Snacks</button>
+      <button role="tab" aria-selected="false" aria-controls="desserts-tab" id="desserts-tab-btn-mob">Desserts</button>
+    </div>
+
+    <!-- Meals slider -->
+    <div class="items-slider" id="meals-tab" role="tabpanel" aria-labelledby="meals-tab-btn">
+      <article class="menu-card" tabindex="0" data-category="meals" data-id="meal1" data-name="ADOBO RICE" data-price="60">
+        <img src="img1.jpg" alt="Grilled Chicken" loading="lazy" />
+        <div class="menu-content">
+          <div class="menu-name">ADOBO RICE</div>
+          <div class="menu-desc">Tender grilled chicken with herbs and spices.</div>
+          <div class="menu-price">₱60</div>
+          <button class="add-btn" aria-label="Add Grilled Chicken to cart">Add to Cart</button>
+        </div> 
+      </article>
+      <article class="menu-card" tabindex="0" data-category="meals" data-id="meal2" data-name="CALDERETA" data-price="80">
+        <img src="caldereta.jpg" alt="caldereta" loading="lazy" />
+        <div class="menu-content">
+          <div class="menu-name">CALDERETA</div>
+          <div class="menu-desc">Juicy beef with special sauce.</div>
+          <div class="menu-price">₱80</div>
+          <button class="add-btn" aria-label="Add Beef Steak to cart">Add to Cart</button> 
+        </div>
+      </article>
+      
+      <article class="menu-card" tabindex="0" data-category="meals" data-id="meal3" data-name="SIOMAI RICE" data-price="50">
+  <img src="siomai.webp" alt="siomai" loading="lazy" />
+  <div class="menu-content">
+    <div class="menu-name">SIOMAI RICE</div>
+    <div class="menu-desc">PORK SIOMAI WITH RICE AND SOY SAUCE WITH CHILI</div>
+    <div class="menu-price">₱50</div>
+    <button class="add-btn" aria-label="Add Pasta Alfredo to cart">Add to Cart</button>
+  </div>
+</article>
+<article class="menu-card" tabindex="0" data-category="meals" data-id="meal4" data-name="SISIG" data-price="60">
+  <img src="sisig.jpg" alt="Grilled Salmon" loading="lazy" />
+  <div class="menu-content">
+    <div class="menu-name">SISIG</div>
+    <div class="menu-desc">GROUND PORK WITH ONION AND MAYONAISE</div>
+    <div class="menu-price">₱60</div>
+    <button class="add-btn" aria-label="Add Grilled Salmon to cart">Add to Cart</button>
+  </div>
+</article>
+
+<article class="menu-card" tabindex="0" data-category="meals" data-id="meal5" data-name="MALING RICE" data-price="50">
+  <img src="maling.jfif" alt="Chicken Curry" loading="lazy" />
+  <div class="menu-content">
+    <div class="menu-name">MALING RICE</div>
+    <div class="menu-desc">MALING WITH RICE AWWWW ANG SARAPPP.</div>
+    <div class="menu-price">₱50</div>
+    <button class="add-btn" aria-label="Add Chicken Curry to cart">Add to Cart</button>
+  </div>
+</article>
+
+<article class="menu-card" tabindex="0" data-category="meals" data-id="meal6" data-name="NUGGETS & RICE" data-price="50">
+  <img src="nuggets.jfif" alt="Veggie Burger" loading="lazy" />
+  <div class="menu-content">
+    <div class="menu-name">NUGGETS & RICE</div>
+    <div class="menu-desc">Nugget rice ang favorite ni martin cometa.</div>
+    <div class="menu-price">₱50</div>
+    <button class="add-btn" aria-label="Add Veggie Burger to cart">Add to Cart</button>
+  </div>
+</article>
+
+<article class="menu-card" tabindex="0" data-category="meals" data-id="meal7" data-name="CHICKEN & RICE" data-price="80">
+  <img src="manok.webp" alt="Fish & Chips" loading="lazy" />
+  <div class="menu-content">
+    <div class="menu-name">CHICKEN & RICE</div>
+    <div class="menu-desc">Crispy CHICKEN WITH SUPER HOT RICE WIT HSAUCE</div>
+    <div class="menu-price">₱80</div>
+    <button class="add-btn" aria-label="Add Fish & Chips to cart">Add to Cart</button>
+  </div>
+</article>
+    </div>
+
+    <!-- Snacks slider -->
+    <div class="items-slider" id="snacks-tab" role="tabpanel" aria-labelledby="snacks-tab-btn" hidden>
+      <article class="menu-card" tabindex="0" data-category="snacks" data-id="snack1" data-name="TURON" data-price="25">
+        <img src="turon.jfif" alt="French Fries" loading="lazy" />
+        <div class="menu-content">
+          <div class="menu-name">TURON</div>
+          <div class="menu-desc">Crispy BANANA WRAP WITH SUGAR COAT.</div>
+          <div class="menu-price">₱25</div>
+          <button class="add-btn" aria-label="Add French Fries to cart">Add to Cart</button>
+        </div>
+      </article>
+      <article class="menu-card" tabindex="0" data-category="snacks" data-id="snack2" data-name="Chicken Nuggets" data-price="35">
+        <img src="nugeets.webp" alt="Chicken Nuggets" loading="lazy" />
+        <div class="menu-content">
+          <div class="menu-name">Chicken Nuggets</div>
+          <div class="menu-desc">Crispy chicken bites with dip.</div>
+          <div class="menu-price">₱35</div>
+          <button class="add-btn" aria-label="Add Chicken Nuggets to cart">Add to Cart</button>
+        </div>
+      </article>
+       <article class="menu-card" tabindex="0" data-category="snacks" data-id="snack1" data-name="French Fries" data-price="30">
+        <img src="fries.jpg" alt="French Fries" loading="lazy" />
+        <div class="menu-content">
+          <div class="menu-name">French Fries</div>
+          <div class="menu-desc">Crispy golden fries with ketchup.</div>
+          <div class="menu-price">₱30</div>
+          <button class="add-btn" aria-label="Add French Fries to cart">Add to Cart</button>
+        </div>
+      </article>
+       <article class="menu-card" tabindex="0" data-category="snacks" data-id="snack1" data-name="KWEK KWEK" data-price="30">
+        <img src="kwek-kwek.jpg" alt="French Fries" loading="lazy" />
+        <div class="menu-content">
+          <div class="menu-name">KWEK KWEK</div>
+          <div class="menu-desc">Crispy golden EGG with VINGAR DIP.</div>
+          <div class="menu-price">₱30</div>
+          <button class="add-btn" aria-label="Add French Fries to cart">Add to Cart</button>
+        </div>
+      </article>
+       <article class="menu-card" tabindex="0" data-category="snacks" data-id="snack1" data-name="FISH BALL" data-price="25">
+        <img src="fishball.jpg" alt="French Fries" loading="lazy" />
+        <div class="menu-content">
+          <div class="menu-name">FISH BALL</div>
+          <div class="menu-desc">Crispy FISH WITH VINEGAR CRICLE FISH HAHA</div>
+          <div class="menu-price">₱25</div>
+          <button class="add-btn" aria-label="Add French Fries to cart">Add to Cart</button>
+        </div>
+      </article>
+       <article class="menu-card" tabindex="0" data-category="snacks" data-id="snack1" data-name="KIKIAM" data-price="20">
+        <img src="kikiam.jfif" alt="French Fries" loading="lazy" />
+        <div class="menu-content">
+          <div class="menu-name">KIKIAM</div>
+          <div class="menu-desc">Crispy golden fried kikiam</div>
+          <div class="menu-price">₱20</div>
+          <button class="add-btn" aria-label="Add French Fries to cart">Add to Cart</button>
+        </div>
+      </article>
+       <article class="menu-card" tabindex="0" data-category="snacks" data-id="snack1" data-name="EMPANADA" data-price="80">
+        <img src="empanada.jpg" alt="French Fries" loading="lazy" />
+        <div class="menu-content">
+          <div class="menu-name">EMPANADA</div>
+          <div class="menu-desc">Crispy golden TACOS STYLE WITH MEAT HAM AND CHEESE INSIDE</div>
+          <div class="menu-price">₱80</div>
+          <button class="add-btn" aria-label="Add French Fries to cart">Add to Cart</button>
+        </div>
+      </article>
+    </div>
+
+    <!-- Desserts slider -->
+    <div class="items-slider" id="desserts-tab" role="tabpanel" aria-labelledby="desserts-tab-btn" hidden>
+      <article class="menu-card" tabindex="0" data-category="desserts" data-id="dessert1" data-name="Random donuts" data-price="50">
+        <img src="donuts.jpg" alt="Chocolate Cake" loading="lazy" />
+        <div class="menu-content">
+          <div class="menu-name">Random donuts</div>
+          <div class="menu-desc">Rich in sweet like diabetes.</div>
+          <div class="menu-price">₱50</div>
+          <button class="add-btn" aria-label="Add Chocolate Cake to cart">Add to Cart</button>
+        </div>
+      </article>
+      <article class="menu-card" tabindex="0" data-category="desserts" data-id="dessert2" data-name="Ice Cream" data-price="20">
+        <img src="sorbetes.jpg" alt="Ice Cream" loading="lazy" />
+        <div class="menu-content">
+          <div class="menu-name">Ice Cream</div>
+          <div class="menu-desc">Creamy ice cream.</div>
+          <div class="menu-price">₱20</div>
+          <button class="add-btn" aria-label="Add Ice Cream to cart">Add to Cart</button>
+        </div>
+      </article>
+        <article class="menu-card" tabindex="0" data-category="desserts" data-id="dessert2" data-name="Carioca" data-price="20">
+        <img src="carioca.jfif" alt="Ice Cream" loading="lazy" />
+        <div class="menu-content">
+          <div class="menu-name">Carioca</div>
+          <div class="menu-desc">Creamy sugar with topics with the feeling</div>
+          <div class="menu-price">₱20</div>
+          <button class="add-btn" aria-label="Add Ice Cream to cart">Add to Cart</button>
+        </div>
+      </article>
+        <article class="menu-card" tabindex="0" data-category="desserts" data-id="dessert2" data-name="PUTO" data-price="45">
+        <img src="puto.jfif" alt="Ice Cream" loading="lazy" />
+        <div class="menu-content">
+          <div class="menu-name">PUTO</div>
+          <div class="menu-desc">Soft fluffy </div>
+          <div class="menu-price">₱45</div>
+          <button class="add-btn" aria-label="Add Ice Cream to cart">Add to Cart</button>
+        </div>
+      </article>
+        <article class="menu-card" tabindex="0" data-category="desserts" data-id="dessert2" data-name="GRAHAM BALLS" data-price="10">
+        <img src="graham.jfif" alt="Ice Cream" loading="lazy" />
+        <div class="menu-content">
+          <div class="menu-name">GRAHAM BALLS</div>
+          <div class="menu-desc">GRAHAM BUID LIKE SMALL CIRCLE BUT SUPER YUMMY</div>
+          <div class="menu-price">₱10</div>
+          <button class="add-btn" aria-label="Add Ice Cream to cart">Add to Cart</button>
+        </div>
+      </article>
+        <article class="menu-card" tabindex="0" data-category="desserts" data-id="dessert2" data-name="CRINKLES" data-price="10">
+        <img src="crinkles.jfif" alt="Ice Cream" loading="lazy" />
+        <div class="menu-content">
+          <div class="menu-name">CRINKLES</div>
+          <div class="menu-desc">Cholocate fill with white stuff but also yummy </div>
+          <div class="menu-price">₱10</div>
+          <button class="add-btn" aria-label="Add Ice Cream to cart">Add to Cart</button>
+        </div>
+      </article>
+        <article class="menu-card" tabindex="0" data-category="desserts" data-id="dessert2" data-name="KUTSINTA" data-price="30">
+        <img src="kutsinta.jpg" alt="Ice Cream" loading="lazy" />
+        <div class="menu-content">
+          <div class="menu-name">KUTSINTA</div>
+          <div class="menu-desc">Creamy SOFT KUTSINTA WIT HSWEET FLAVOR OR SOMETHING .</div>
+          <div class="menu-price">₱30</div>
+          <button class="add-btn" aria-label="Add Ice Cream to cart">Add to Cart</button>
+        </div>
+      </article>
+        <article class="menu-card" tabindex="0" data-category="desserts" data-id="dessert2" data-name="BIKO" data-price="30">
+        <img src="BIKO.jfif" alt="Ice Cream" loading="lazy" />
+        <div class="menu-content">
+          <div class="menu-name">BIKO</div>
+          <div class="menu-desc">most commonly refers to a beloved, traditional Filipino sticky rice cake made from glutinous rice, coconut milk, and brown sugar</div>
+          <div class="menu-price">₱30</div>
+          <button class="add-btn" aria-label="Add Ice Cream to cart">Add to Cart</button>
+        </div>
+      </article>
+    </div>
+    
+  </section>
+
+  <!-- CART PANEL -->
+  <aside class="cart-panel" aria-label="Shopping cart" role="dialog" aria-modal="true" aria-hidden="true" tabindex="-1">
+    <div class="cart-header">
+      Cart
+      <button class="cart-close-btn" aria-label="Close cart">&times;</button>
+    </div>
+    <div class="cart-items" aria-live="polite" aria-relevant="additions removals" aria-atomic="true"></div>
+    <div class="cart-footer">
+      <div class="cart-total">Total: ₱<span id="cart-total">0</span></div>
+      <form class="checkout-form" id="checkout-form" novalidate>
+        <label for="name">Name <sup>*</sup></label>
+        <input type="text" id="name" name="name" required aria-required="true" autocomplete="name" />
+        <label for="section">Section <sup>*</sup></label>
+        <input type="text" id="section" name="section" required aria-required="true" autocomplete="off" />
+        <button type="submit" class="checkout-btn" disabled>Checkout</button>
+        <div class="gcash-info">GCash payment option coming soon (disabled)</div>
+      </form>
+    </div>
+  </aside>
+
+  <!-- MOBILE CART BUTTON -->
+  <button class="cart-fixed-btn" aria-label="Open cart" aria-haspopup="dialog" aria-controls="cart-panel" aria-expanded="false" style="display:none;">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2
+               2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-2 .9-2 2s.9 2 2 2
+               2-.9 2-2-.9-2-2-2zm-12-2v-2h16v2H5zm14-7H7v4h12v-4zm-4-5H5v2h10V4z"/></svg>
+    <div class="cart-fixed-badge" style="display:none;">0</div>
+  </button>
+
+  <!-- CONTACT SECTION -->
+  <section class="contact-section" id="contact" aria-label="Contact developer">
+    <div class="contact-content">
+      <div class="contact-header">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="var(--primary)" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4
+           -4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2
+           c0-2.66-5.33-4-8-4z"/></svg>
+        Developer: Zaxhia,Rap Rap, Z3n
+      </div>
+      <a href="mailto:zaxhia@example.com" class="contact-email" tabindex="0">zaxhia01@gmail.com</a>
+            <a href="mailto:zaxhia@example.com" class="contact-email" tabindex="0">Rap@gmail.com.com</a>
+                  <a href="mailto:zaxhia@example.com" class="contact-email" tabindex="0">Sam@gmail.com</a>
+      <a href="https://www.facebook.com/Zaxhia0" target="_blank" rel="noopener" class="contact-fb" tabindex="0">Facebook</a>
+      <p class="contact-desc">For help or feedback, contact me anytime.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+  
+(() => {
+  const ease = 'cubic-bezier(0.4, 0, 0.2, 1)';
+
+  // Sticky header and hamburger nav toggle
+  const header = document.querySelector('header');
+  const hamburger = document.querySelector('.hamburger');
+  const mobileNav = document.querySelector('nav.mobile-nav');
+  const desktopNav = document.querySelector('nav.desktop-nav');
+  const walletBalanceSpan = document.getElementById('wallet-balance');
+
+  // Cart Elements
+  const cartIcon = document.querySelector('.cart-icon');
+  const cartBadge = document.getElementById('cart-count');
+  const cartPanel = document.querySelector('.cart-panel');
+  const cartCloseBtn = cartPanel.querySelector('.cart-close-btn');
+  const cartItemsContainer = cartPanel.querySelector('.cart-items');
+  const cartTotalSpan = document.getElementById('cart-total');
+  const checkoutForm = document.getElementById('checkout-form');
+  const checkoutBtn = checkoutForm.querySelector('.checkout-btn');
+
+  // Mobile fixed cart button
+  const mobileCartBtn = document.querySelector('.cart-fixed-btn');
+  const mobileCartBadge = mobileCartBtn.querySelector('.cart-fixed-badge');
+
+  // Menu category tabs (desktop and mobile)
+  const categoryTabs = document.querySelectorAll('.category-tabs button');
+  const mobileCategoryTabs = document.querySelectorAll('.mobile-category-slider button');
+  const sliders = document.querySelectorAll('.items-slider');
+
+  // Menu add buttons
+  const addButtons = document.querySelectorAll('.add-btn');
+  function switchTab(tabId) {
+  const sliderId = tabId.replace('-btn', '');
+
+  document.addEventListener("DOMContentLoaded", () => {
+
+  function switchTab(tabId) {
+    const sliderId = tabId.replace('-btn', '');
+
+    sliders.forEach(slider => {
+      slider.classList.toggle('active', slider.id === sliderId);
+    })
+
+    categoryTabs.forEach(btn => {
+      btn.classList.toggle('active', btn.id === tabId);
+    });
+
+    mobileCategoryTabs.forEach(btn => {
+      btn.classList.toggle('active', btn.id === `${tabId}-mob`);
+    });
+  }
+
+  categoryTabs.forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.id));
+  });
+
+  mobileCategoryTabs.forEach(btn => {
+    const desktopID = btn.id.replace('-mob', '');
+    btn.addEventListener('click', () => switchTab(desktopID));
+  });
+
+  // Default tab
+  switchTab('meals-tab-btn');
+
+});
+
+  // Update desktop tabs
+  categoryTabs.forEach(btn => {
+    btn.classList.toggle('active', btn.id === tabId);
+  });
+
+  // Update mobile tabs
+  mobileCategoryTabs.forEach(btn => {
+    btn.classList.toggle('active', btn.id === `${tabId}-mob`);
+  });
+}
+
+switchTab('meals-tab-btn'); // Default tab
+
+  
+  
+
+  // Wallet and cart data
+  let wallet = 500;
+  let cart = {};
+
+  // Helper: format price
+  function formatPrice(num) {
+    return '₱' + num.toFixed(0);
+  }
+
+  // Update wallet display
+  function updateWalletDisplay() {
+    walletBalanceSpan.textContent = wallet.toFixed(0);
+  }
+
+  // Update cart badge count
+  function updateCartBadge() {
+    const count = Object.values(cart).reduce((acc, item) => acc + item.qty, 0);
+    if(count > 0){
+      cartBadge.style.display = 'block';
+      cartBadge.textContent = count;
+      mobileCartBadge.style.display = 'block';
+      mobileCartBadge.textContent = count;
+    } else {
+      cartBadge.style.display = 'none';
+      mobileCartBadge.style.display = 'none';
+    }
+  }
+
+  // Show/hide cart panel
+  function openCart() {
+    cartPanel.setAttribute('aria-hidden', 'false');
+    cartPanel.classList.add('open');
+    cartPanel.focus();
+    mobileCartBtn.setAttribute('aria-expanded', 'true');
+  }
+  function closeCart() {
+    cartPanel.setAttribute('aria-hidden', 'true');
+    cartPanel.classList.remove('open');
+    mobileCartBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  // Animate fly-to-cart effect
+  function flyToCart(img, addBtn) {
+    const imgRect = img.getBoundingClientRect();
+    const cartIconRect = cartIcon.getBoundingClientRect();
+
+    const clone = img.cloneNode(true);
+    clone.style.position = 'fixed';
+    clone.style.left = imgRect.left + 'px';
+    clone.style.top = imgRect.top + 'px';
+    clone.style.width = imgRect.width + 'px';
+    clone.style.height = imgRect.height + 'px';
+    clone.style.borderRadius = '8px';
+    clone.style.zIndex = '1000';
+    clone.style.transition = 'all 0.8s ease-in-out';
+    document.body.appendChild(clone);
+
+    requestAnimationFrame(() => {
+      clone.style.left = cartIconRect.left + 'px';
+      clone.style.top = cartIconRect.top + 'px';
+      clone.style.width = '20px';
+      clone.style.height = '20px';
+      clone.style.opacity = '0.7';
+    });
+
+    clone.addEventListener('transitionend', () => {
+      clone.remove();
+    });
+  }
+
+  // Add item to cart
+  function addToCart(id, name, price) {
+    if(cart[id]){
+      cart[id].qty += 1;
+    } else {
+      cart[id] = {name, price, qty:1};
+    }
+    updateCartBadge();
+    renderCartItems();
+  }
+
+  // Remove item from cart
+  function removeFromCart(id) {
+    delete cart[id];
+    updateCartBadge();
+    renderCartItems();
+  }
+
+  // Change quantity of cart item
+  function changeQty(id, delta) {
+    if(cart[id]){
+      cart[id].qty += delta;
+      if(cart[id].qty < 1) {
+        removeFromCart(id);
+      } else {
+        renderCartItems();
+      }
+    }
+  }
+
+  // Render cart items
+  function renderCartItems() {
+    cartItemsContainer.innerHTML = '';
+    const entries = Object.entries(cart);
+    if(entries.length === 0){
+      cartItemsContainer.innerHTML = '<p>Your cart is empty.</p>';
+      cartTotalSpan.textContent = '0';
+      checkoutBtn.disabled = true;
+      return;
+    }
+
+    let total = 0;
+    entries.forEach(([id, item]) => {
+      total += item.price * item.qty;
+
+      const itemDiv = document.createElement('div');
+      itemDiv.className = 'cart-item';
+      itemDiv.setAttribute('tabindex', '0');
+
+      itemDiv.innerHTML = `
+        <div class="cart-item-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-price">₱${item.price} × ${item.qty}</div>
+        </div>
+        <div class="cart-item-controls">
+          <button aria-label="Decrease quantity of ${item.name}" class="qty-btn minus" data-id="${id}">−</button>
+          <button aria-label="Increase quantity of ${item.name}" class="qty-btn plus" data-id="${id}">+</button>
+          <button aria-label="Remove ${item.name} from cart" class="remove-btn" data-id="${id}">&times;</button>
+        </div>
+      `;
+
+      cartItemsContainer.appendChild(itemDiv);
+    });
+
+    cartTotalSpan.textContent = total.toFixed(0);
+
+    checkoutBtn.disabled = false;
+  }
+
+  // Checkout process
+  checkoutForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if(Object.keys(cart).length === 0){
+      shakeCart();
+      return;
+    }
+
+    const nameInput = checkoutForm.name;
+    const sectionInput = checkoutForm.section;
+
+    if(!nameInput.value.trim() || !sectionInput.value.trim()){
+      alert('Please fill in your Name and Section.');
+      return;
+    }
+
+    const totalCost = parseFloat(cartTotalSpan.textContent);
+    if(totalCost > wallet){
+      alert('Insufficient wallet balance.');
+      return;
+    }
+
+    // Deduct wallet
+    wallet -= totalCost;
+    updateWalletDisplay();
+
+    // Clear cart
+    cart = {};
+    updateCartBadge();
+    renderCartItems();
+
+    alert(`Thank you, ${nameInput.value.trim()}! Your order has been placed.`);
+
+    checkoutForm.reset();
+    closeCart();
+  });
+
+  // Shake cart panel on empty checkout attempt
+  function shakeCart(){
+    cartPanel.classList.add('shake');
+    setTimeout(() => cartPanel.classList.remove('shake'), 600);
+  }
+
+  // Event delegation for cart buttons
+  cartItemsContainer.addEventListener('click', e => {
+    if(e.target.classList.contains('remove-btn')){
+      removeFromCart(e.target.dataset.id);
+    } else if(e.target.classList.contains('qty-btn')){
+      const id = e.target.dataset.id;
+      if(e.target.classList.contains('plus')){
+        changeQty(id, 1);
+      } else if(e.target.classList.contains('minus')){
+        changeQty(id, -1);
+      }
+    }
+  });
+
+  // Add to cart buttons
+  addButtons.forEach(btn => {
+    btn.addEventListener('click', e => {
+      const card = e.target.closest('.menu-card');
+      const img = card.querySelector('img');
+      const id = card.dataset.id;
+      const name = card.dataset.name;
+      const price = parseFloat(card.dataset.price);
+
+      flyToCart(img, e.target);
+      addToCart(id, name, price);
+    });
+  });
+
+  // Hamburger menu toggle
+  hamburger.addEventListener('click', () => {
+    mobileNav.classList.toggle('active');
+  });
+  hamburger.addEventListener('keydown', e => {
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      mobileNav.classList.toggle('active');
+    }
+  });
+  
+
+  // Cart open/close
+  cartIcon.addEventListener('click', openCart);
+  cartIcon.addEventListener('keydown', e => {
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      openCart();
+    }
+  });
+  cartCloseBtn.addEventListener('click', closeCart);
+
+  // Mobile fixed cart button open cart
+  mobileCartBtn.addEventListener('click', openCart);
+
+  // Close cart on Escape
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape' && cartPanel.classList.contains('open')){
+      closeCart();
+    }
+  });
+
+  // Category tabs switching (desktop)
+  categoryTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.getAttribute('aria-controls');
+
+      categoryTabs.forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+
+      sliders.forEach(slider => {
+        if(slider.id === target){
+          slider.hidden = false;
+        } else {
+          slider.hidden = true;
+        }
+      });
+    });
+  });
+
+  // Category tabs switching (mobile)
+  mobileCategoryTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.getAttribute('aria-controls');
+
+      mobileCategoryTabs.forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+
+      sliders.forEach(slider => {
+        if(slider.id === target){
+          slider.hidden = false;
+        } else {
+          slider.hidden = true;
+        }
+      });
+    });
+  });
+
+  // Smooth scroll on shop now button
+  document.getElementById('shop-now-btn').addEventListener('click', () => {
+    document.getElementById('menu').scrollIntoView({behavior: 'smooth'});
+  });
+
+  // Animate hero text typewriter effect
+  const heroText = document.querySelector('.hero-text h1');
+  const fullText = heroText.textContent;
+  heroText.textContent = '';
+  let idx = 0;
+  function typeWriter() {
+    if(idx < fullText.length) {
+      heroText.textContent += fullText.charAt(idx);
+      idx++;
+      setTimeout(typeWriter, 100);
+    }
+  }
+  typeWriter();
+
+  // Scroll animations
+  const guideCards = document.querySelectorAll('.guide-card');
+  const contactSection = document.querySelector('.contact-section');
+
+  function handleScrollAnimations() {
+    const scrollY = window.scrollY;
+    const innerHeight = window.innerHeight;
+
+    guideCards.forEach(card => {
+      const rect = card.getBoundingClientRect();
+      if(rect.top < innerHeight * 0.85){
+        card.classList.add('visible');
+      }
+    });
+
+    const contactRect = contactSection.getBoundingClientRect();
+    if(contactRect.top < innerHeight * 0.85){
+      contactSection.classList.add('visible');
+    }
+  }
+  window.addEventListener('scroll', handleScrollAnimations);
+  window.addEventListener('load', handleScrollAnimations);
+
+  // Initialize wallet display and cart badge
+  updateWalletDisplay();
+  updateCartBadge();
+
+  // Accessibility: trap focus inside cart when open
+  cartPanel.addEventListener('keydown', (e) => {
+    if(e.key === 'Tab' && cartPanel.classList.contains('open')){
+      const focusable = cartPanel.querySelectorAll('button, input, [tabindex]:not([tabindex="-1"])');
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if(e.shiftKey){
+        if(document.activeElement === first){
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if(document.activeElement === last){
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+  });
+
+})();
+</script>
+
+</body>
+</html>
